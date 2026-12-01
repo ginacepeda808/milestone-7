@@ -1,0 +1,93 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "What makes a perfect beach day?",
+    "section": "",
+    "text": "Using daytime weather observations (9 AM–5 PM) from NOAA’s National Centers for Environmental Information, we score every hour to discover when Sarasota truly has its best beach weather.\n\n🌡️ 75–90°F Temp ☀️ Clear or Partly Sunny 💨 Wind ≤ 15 mph ☔ No Rain"
+  },
+  {
+    "objectID": "index.html#sarasota-bradenton-fl-20212023",
+    "href": "index.html#sarasota-bradenton-fl-20212023",
+    "title": "What makes a perfect beach day?",
+    "section": "",
+    "text": "Using daytime weather observations (9 AM–5 PM) from NOAA’s National Centers for Environmental Information, we score every hour to discover when Sarasota truly has its best beach weather.\n\n🌡️ 75–90°F Temp ☀️ Clear or Partly Sunny 💨 Wind ≤ 15 mph ☔ No Rain"
+  },
+  {
+    "objectID": "expectations.html",
+    "href": "expectations.html",
+    "title": "Expectations vs. Reality",
+    "section": "",
+    "text": "If you ask most people when to plan a beach vacation, July and August top the list—school is out, and summer feels synonymous with the beach. Yet when we score every daytime hour from 2021–2023 against comfortable beach conditions, the calendar peak and the weather peak do not match.\n\n\n\n\n\n\n\n\n\n\n\n\nExpectations miss the heat penalty: People expect July and August to be ideal, and winds are indeed calm (~95–96% mild). However, roughly 25% of daytime hours exceed 90°F, and afternoon rain storms knock July (55%) and August (53%) behind four other months—including 22.6% in August 2023 during extreme heat.\nMay is the clear #1 month (78%): Warm without being oppressive (97.5% between 75–90°F), bright skies (88.3%), and nearly rain-free mornings.\nEarly fall is the runner-up: June (67%), September (66%), and October (61%)—along with April (62%)—all beat peak mid-summer."
+  },
+  {
+    "objectID": "expectations.html#do-summer-expectations-match-sarasotas-actual-weather",
+    "href": "expectations.html#do-summer-expectations-match-sarasotas-actual-weather",
+    "title": "Expectations vs. Reality",
+    "section": "",
+    "text": "If you ask most people when to plan a beach vacation, July and August top the list—school is out, and summer feels synonymous with the beach. Yet when we score every daytime hour from 2021–2023 against comfortable beach conditions, the calendar peak and the weather peak do not match.\n\n\n\n\n\n\n\n\n\n\n\n\nExpectations miss the heat penalty: People expect July and August to be ideal, and winds are indeed calm (~95–96% mild). However, roughly 25% of daytime hours exceed 90°F, and afternoon rain storms knock July (55%) and August (53%) behind four other months—including 22.6% in August 2023 during extreme heat.\nMay is the clear #1 month (78%): Warm without being oppressive (97.5% between 75–90°F), bright skies (88.3%), and nearly rain-free mornings.\nEarly fall is the runner-up: June (67%), September (66%), and October (61%)—along with April (62%)—all beat peak mid-summer."
+  },
+  {
+    "objectID": "wind-sky.html",
+    "href": "wind-sky.html",
+    "title": "Wind & Sky",
+    "section": "",
+    "text": "Temperature and rain are only half the picture. Use the interactive charts below to hover, zoom, or click legend items to isolate wind speed, sky conditions, and how consistent each month was from 2021 to 2023.\n\n\n\n\n\n\n\n\nEven within the same month, weather can shift from year to year. Hover over the bars below to compare 2021, 2022, and 2023—notice how May stayed between 73.8% and 81.0% every year, while July and August dropped sharply in 2023."
+  },
+  {
+    "objectID": "wind-sky.html#exploring-wind-sunshine-and-year-to-year-consistency",
+    "href": "wind-sky.html#exploring-wind-sunshine-and-year-to-year-consistency",
+    "title": "Wind & Sky",
+    "section": "",
+    "text": "Temperature and rain are only half the picture. Use the interactive charts below to hover, zoom, or click legend items to isolate wind speed, sky conditions, and how consistent each month was from 2021 to 2023.\n\n\n\n\n\n\n\n\nEven within the same month, weather can shift from year to year. Hover over the bars below to compare 2021, 2022, and 2023—notice how May stayed between 73.8% and 81.0% every year, while July and August dropped sharply in 2023."
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "Name: Gina Cepeda\nSchool: New College of Florida\nEmail: g.cepeda30@ncf.edu\nGitHub: ginacepeda808\nFinal Project Repository: https://github.com/ginacepeda808/milestone-7.git"
+  },
+  {
+    "objectID": "about.html#about-me",
+    "href": "about.html#about-me",
+    "title": "About",
+    "section": "",
+    "text": "Name: Gina Cepeda\nSchool: New College of Florida\nEmail: g.cepeda30@ncf.edu\nGitHub: ginacepeda808\nFinal Project Repository: https://github.com/ginacepeda808/milestone-7.git"
+  },
+  {
+    "objectID": "about.html#data-source",
+    "href": "about.html#data-source",
+    "title": "About",
+    "section": "Data Source",
+    "text": "Data Source\nThis project uses 2021–2023 hourly weather observations (9:00 AM–5:00 PM) from the Local Climatological Data (LCD) dataset provided by the NOAA National Centers for Environmental Information (NCEI) for Sarasota-Bradenton International Airport (Station 72211512871). Each hourly record includes air temperature, precipitation, wind speed, and sky conditions, which are used to measure how often daytime conditions meet beach-friendly criteria (75–90°F, no rain, wind ≤ 15 mph, and at least partly sunny skies) across each month of the year."
+  },
+  {
+    "objectID": "temperature.html",
+    "href": "temperature.html",
+    "title": "Temperature",
+    "section": "",
+    "text": "Comfortable temperatures (75–90°F) are the biggest driver of beach-friendly weather. While winter is often too cool, peak summer regularly pushes past 90°F—giving May (97.5% comfortable) and early fall the clearest advantage.\n\n\n\n\n\n\n\nKey Takeaways\n\nMay (97.5%) and June (91.9%) sit almost entirely inside the 75–90°F beach comfort zone.\nJuly (25.8%) and August (24.5%) spend roughly a quarter of daytime hours above 90°F, making midday sun intense.\nJanuary (77.2%) and December (59.7%) spend most daytime hours below 75°F."
+  },
+  {
+    "objectID": "rain.html",
+    "href": "rain.html",
+    "title": "Rain & Storms",
+    "section": "",
+    "text": "When people hear that summer is Florida’s “rainy season,” they often picture whole days washed out by rain. The 2021–2023 NOAA hourly records tell a more specific story: morning beach weather in Sarasota is surprisingly dry all summer long, and most rain arrives as afternoon storms.\n\n\n\n\n\n\n\n\n\n\n\n\nMay is dry almost all day: Across 2021–2023, 9 AM through 12 PM in May had 0% measurable rain, and afternoon hours only reached 3–4%.\nAugust builds steadily after noon: Rain starts low at 9 AM (3.2%), rises to 10.8% by noon, and peaks at 19.4% at 3 PM as inland heating triggers Gulf sea-breeze thunderstorms.\nWhat this means for beachgoers: Even in July and August, heading to the sand before 11 AM avoids the vast majority of rainy hours."
+  },
+  {
+    "objectID": "rain.html#the-afternoon-sea-breeze-story",
+    "href": "rain.html#the-afternoon-sea-breeze-story",
+    "title": "Rain & Storms",
+    "section": "",
+    "text": "When people hear that summer is Florida’s “rainy season,” they often picture whole days washed out by rain. The 2021–2023 NOAA hourly records tell a more specific story: morning beach weather in Sarasota is surprisingly dry all summer long, and most rain arrives as afternoon storms.\n\n\n\n\n\n\n\n\n\n\n\n\nMay is dry almost all day: Across 2021–2023, 9 AM through 12 PM in May had 0% measurable rain, and afternoon hours only reached 3–4%.\nAugust builds steadily after noon: Rain starts low at 9 AM (3.2%), rises to 10.8% by noon, and peaks at 19.4% at 3 PM as inland heating triggers Gulf sea-breeze thunderstorms.\nWhat this means for beachgoers: Even in July and August, heading to the sand before 11 AM avoids the vast majority of rainy hours."
+  },
+  {
+    "objectID": "exploration.html",
+    "href": "exploration.html",
+    "title": "Exploration",
+    "section": "",
+    "text": "Many people assume peak summer (July and August) brings the best beach weather. Click any month bar below to pull up detailed temperature, rainfall, wind, and sky-condition data from NOAA’s 2021–2023 Local Climatological Data and see how expectations compare to reality.\n\n\n\n\n\n\n\nClick any bar in the chart above to inspect that month’s temperature range, rainfall rate, wind speed, sky conditions, and how actual weather compares to typical summer expectations."
+  }
+]
