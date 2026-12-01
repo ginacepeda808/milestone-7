@@ -1,0 +1,30 @@
+project:
+  type: website
+
+website:
+  title: "☀️ What makes a perfect beach day?"
+  page-footer:
+    left: "Sarasota-Bradenton Beach Weather (2021–2023)"
+    right: "Data: NOAA NCEI Local Climatological Data"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: exploration.qmd
+        text: Exploration
+      - href: temperature.qmd
+        text: Temperature
+      - href: rain.qmd
+        text: Rain & Storms
+      - href: wind-sky.qmd
+        text: Wind & Sky
+      - href: expectations.qmd
+        text: Expectations
+      - href: about.qmd
+        text: About
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true

@@ -1,0 +1,146 @@
+---
+title: "Exploration"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+Many people assume peak summer (July and August) brings the best beach weather. **Click any month bar below** to pull up detailed temperature, rainfall, wind, and sky-condition data from NOAA's 2021–2023 Local Climatological Data and see how expectations compare to reality.
+
+```{r}
+library(tidyverse)
+library(plotly)
+library(htmlwidgets)
+
+# Read and combine the 2021-2023 NOAA Local Climatological Data CSVs
+weather_raw <- list.files("data", pattern = "lcd_.*\\.csv$", full.names = TRUE) |>
+  map(\(file) read_csv(file, col_types = cols(.default = col_character()), show_col_types = FALSE)) |>
+  list_rbind()
+
+# Parse daytime (9 AM - 5 PM) hourly weather metrics
+beach_hourly <- weather_raw |>
+  filter(REPORT_TYPE == "FM-15") |>
+  mutate(
+    datetime = ymd_hms(DATE),
+    month = month(datetime, label = TRUE),
+    month_full = month(datetime, label = TRUE, abbr = FALSE),
+    hour = hour(datetime),
+    temp = as.numeric(str_remove(HourlyDryBulbTemperature, "[a-zA-Z*]+$")),
+    precip = case_when(
+      HourlyPrecipitation == "T" ~ 0,
+      TRUE ~ as.numeric(str_remove(HourlyPrecipitation, "[a-zA-Z*]+$"))
+    ),
+    wind = as.numeric(str_remove(HourlyWindSpeed, "[a-zA-Z*]+$")),
+    sunny_enough = str_detect(HourlySkyConditions, "CLR|FEW|SCT") &
+      !str_detect(HourlySkyConditions, "OVC|BKN|VV")
+  ) |>
+  filter(hour >= 9, hour <= 17) |>
+  mutate(
+    no_rain = is.na(precip) | precip == 0,
+    temp_ok = !is.na(temp) & temp >= 75 & temp <= 90,
+    too_cold = !is.na(temp) & temp < 75,
+    too_hot = !is.na(temp) & temp > 90,
+    wind_ok = !is.na(wind) & wind <= 15,
+    sky_ok = coalesce(sunny_enough, FALSE),
+    beach_friendly = temp_ok & no_rain & wind_ok & sky_ok
+  )
+
+# Summarize each month and attach expectation-vs-reality notes
+monthly_details <- beach_hourly |>
+  summarize(
+    n_hours = n(),
+    n_friendly = sum(beach_friendly),
+    beach_pct = round(mean(beach_friendly) * 100, 1),
+    avg_temp = round(mean(temp, na.rm = TRUE), 1),
+    min_temp = round(min(temp, na.rm = TRUE), 0),
+    max_temp = round(max(temp, na.rm = TRUE), 0),
+    pct_temp_ok = round(mean(temp_ok) * 100, 1),
+    pct_cold = round(mean(too_cold) * 100, 1),
+    pct_hot = round(mean(too_hot) * 100, 1),
+    pct_rain = round(mean(!no_rain) * 100, 1),
+    avg_wind = round(mean(wind, na.rm = TRUE), 1),
+    pct_windy = round(mean(!wind_ok) * 100, 1),
+    pct_sunny = round(mean(sky_ok) * 100, 1),
+    .by = c(month, month_full)
+  ) |>
+  arrange(month) |>
+  mutate(
+    expectation_note = case_when(
+      month %in% c("Jul", "Aug") ~
+        "Expectation vs. Reality: People typically expect peak summer to have the best beach weather, but extreme heat (>90°F) and frequent afternoon rain/clouds cut beach-friendly hours down to roughly half the day.",
+      month == "May" ~
+        "Actual #1 Best Month: May beats peak summer by combining warm 75–90°F temperatures with low rainfall and mostly sunny skies before summer heat and storms arrive.",
+      month %in% c("Jun", "Sep", "Oct") ~
+        "Strong Shoulder-Season Month: Outperforms or rivals July–August with comfortable temperatures and fewer extreme-heat or stormy hours.",
+      month %in% c("Mar", "Apr") ~
+        "Warming Spring Transition: Pleasant sunshine and low rain, though early spring mornings can still dip below 75°F.",
+      TRUE ~
+        "Cooler Winter/Fall Season: Low rainfall, but daytime temperatures frequently fall below the 75°F beach comfort threshold."
+    ),
+    # Build an HTML detail snippet per month so clicking a bar displays it immediately
+    detail_html = paste0(
+      "<h4 style='margin-top:0;'>", month_full, " — ", beach_pct, "% Beach-Friendly Daytime Hours</h4>",
+      "<p style='margin-bottom:0.75rem;'>", expectation_note, "</p>",
+      "<div class='detail-grid'>",
+      "<div class='detail-stat'><div class='label'>Beach-Friendly Hours</div><div class='value'>", n_friendly, " / ", n_hours, " hrs</div></div>",
+      "<div class='detail-stat'><div class='label'>Avg Temp (Range)</div><div class='value'>", avg_temp, "°F (", min_temp, "–", max_temp, "°F)</div></div>",
+      "<div class='detail-stat'><div class='label'>Temp 75–90°F</div><div class='value'>", pct_temp_ok, "% (", pct_cold, "% &lt;75°, ", pct_hot, "% &gt;90°)</div></div>",
+      "<div class='detail-stat'><div class='label'>Daytime Rain</div><div class='value'>", pct_rain, "% of hours</div></div>",
+      "<div class='detail-stat'><div class='label'>Avg Wind Speed</div><div class='value'>", avg_wind, " mph (", pct_windy, "% &gt;15 mph)</div></div>",
+      "<div class='detail-stat'><div class='label'>Sunny / Partly Sunny</div><div class='value'>", pct_sunny, "% of hours</div></div>",
+      "</div>"
+    )
+  )
+
+plot_ly(
+  data = monthly_details,
+  x = ~month,
+  y = ~beach_pct,
+  type = "bar",
+  customdata = ~detail_html,
+  marker = list(
+    color = ~avg_temp,
+    colorscale = "Plasma",
+    colorbar = list(title = "Avg Temp (°F)"),
+    line = list(color = "rgba(0,0,0,0.2)", width = 1)
+  ),
+  text = ~paste0(round(beach_pct), "%"),
+  textposition = "outside",
+  hovertemplate = paste(
+    "<b>%{x}</b><br>",
+    "Beach-Friendly: %{y:.1f}%<br>",
+    "Avg Temp: %{marker.color:.1f}°F<br>",
+    "<i>Click bar for full breakdown</i><extra></extra>"
+  )
+) |>
+  layout(
+    title = list(
+      text = "Click Any Month to Explore Sarasota Beach Weather (2021–2023)",
+      x = 0.02
+    ),
+    xaxis = list(title = ""),
+    yaxis = list(
+      title = "Beach-Friendly Daytime Hours (%)",
+      range = c(0, 92),
+      ticksuffix = "%"
+    ),
+    margin = list(t = 60, b = 40)
+  ) |>
+  onRender("
+    function(el, x) {
+      el.on('plotly_click', function(data) {
+        if (!data || !data.points || data.points.length === 0) return;
+        var html = data.points[0].customdata;
+        var box = document.getElementById('month-details');
+        if (box && html) {
+          box.innerHTML = html;
+        }
+      });
+    }
+  ")
+```
+
+::: {#month-details .detail-card}
+**Click any bar in the chart above** to inspect that month's temperature range, rainfall rate, wind speed, sky conditions, and how actual weather compares to typical summer expectations.
+:::

@@ -1,0 +1,100 @@
+---
+title: "What makes a perfect beach day?"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+::: {.beach-hero}
+## Sarasota-Bradenton, FL (2021–2023)
+
+Using daytime weather observations (9 AM–5 PM) from NOAA’s National Centers for Environmental Information, we score every hour to discover when Sarasota truly has its best beach weather.
+
+::: {.beach-pills}
+[🌡️ 75–90°F Temp]{.beach-pill}
+[☀️ Clear or Partly Sunny]{.beach-pill}
+[💨 Wind ≤ 15 mph]{.beach-pill}
+[☔ No Rain]{.beach-pill}
+:::
+
+```{=html}
+<svg class="beach-wave" viewBox="0 0 1200 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M0,30 C220,65 420,0 640,32 C860,62 1040,12 1200,32 L1200,60 L0,60 Z" fill="#fcfaf4"/>
+</svg>
+```
+:::
+
+```{r}
+library(tidyverse)
+
+# Read and combine the 2021-2023 NOAA Local Climatological Data CSVs
+weather_raw <- list.files("data", pattern = "lcd_.*\\.csv$", full.names = TRUE) |>
+  map(\(file) read_csv(file, col_types = cols(.default = col_character()), show_col_types = FALSE)) |>
+  list_rbind()
+
+# Keep regular hourly airport observations (FM-15) during daytime (9 AM - 5 PM)
+beach_hourly <- weather_raw |>
+  filter(REPORT_TYPE == "FM-15") |>
+  mutate(
+    datetime = ymd_hms(DATE),
+    month = month(datetime, label = TRUE),
+    hour = hour(datetime),
+    # Strip trailing NOAA quality-control letters (e.g. "75s") before converting
+    temp = as.numeric(str_remove(HourlyDryBulbTemperature, "[a-zA-Z*]+$")),
+    precip = case_when(
+      HourlyPrecipitation == "T" ~ 0,
+      TRUE ~ as.numeric(str_remove(HourlyPrecipitation, "[a-zA-Z*]+$"))
+    ),
+    wind = as.numeric(str_remove(HourlyWindSpeed, "[a-zA-Z*]+$")),
+    # Partly sunny or clearer: has CLR/FEW/SCT and not overcast/broken/obscured
+    sunny_enough = str_detect(HourlySkyConditions, "CLR|FEW|SCT") &
+      !str_detect(HourlySkyConditions, "OVC|BKN|VV")
+  ) |>
+  filter(hour >= 9, hour <= 17) |>
+  mutate(
+    no_rain = is.na(precip) | precip == 0,
+    beach_friendly = !is.na(temp) & temp >= 75 & temp <= 90 &
+      no_rain &
+      !is.na(wind) & wind <= 15 &
+      coalesce(sunny_enough, FALSE)
+  )
+
+monthly_summary <- beach_hourly |>
+  summarize(
+    beach_pct = mean(beach_friendly),
+    avg_temp = mean(temp, na.rm = TRUE),
+    .by = month
+  )
+
+ggplot(monthly_summary, aes(x = month, y = beach_pct, fill = avg_temp)) +
+  geom_col(width = 0.72) +
+  geom_text(
+    aes(label = paste0(round(beach_pct * 100), "%")),
+    vjust = -0.4,
+    size = 3.5
+  ) +
+  scale_y_continuous(
+    labels = scales::percent_format(accuracy = 1),
+    limits = c(0, 0.92),
+    expand = expansion(mult = c(0, 0.02))
+  ) +
+  scale_fill_viridis_c(option = "plasma", name = "Avg Temp (°F)") +
+  labs(
+    title = "May and Early Fall Offer the Best Beach Weather in Sarasota",
+    subtitle = "Share of daytime hours (9 AM–5 PM) with 75–90°F, no rain, wind ≤ 15 mph, & partly sunny skies",
+    x = NULL,
+    y = "Beach-Friendly Daytime Hours",
+    caption = "Source: NOAA National Centers for Environmental Information (2021–2023)"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.background = element_rect(fill = "transparent", color = NA),
+    panel.background = element_rect(fill = "transparent", color = NA),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.title.position = "plot",
+    plot.title = element_text(face = "bold", size = 13.5, color = "#0b5563"),
+    plot.subtitle = element_text(size = 9.5, color = "#3d4852")
+  )
+```

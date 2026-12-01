@@ -1,0 +1,114 @@
+---
+title: "Wind & Sky"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## Exploring Wind, Sunshine, and Year-to-Year Consistency
+
+Temperature and rain are only half the picture. Use the interactive charts below to **hover, zoom, or click legend items** to isolate wind speed, sky conditions, and how consistent each month was from **2021 to 2023**.
+
+```{r}
+library(tidyverse)
+library(plotly)
+
+weather_raw <- list.files("data", pattern = "lcd_.*\\.csv$", full.names = TRUE) |>
+  map(\(file) read_csv(file, col_types = cols(.default = col_character()), show_col_types = FALSE)) |>
+  list_rbind()
+
+hourly_parsed <- weather_raw |>
+  filter(REPORT_TYPE == "FM-15") |>
+  mutate(
+    datetime = ymd_hms(DATE),
+    year = factor(year(datetime)),
+    month = month(datetime, label = TRUE),
+    hour = hour(datetime),
+    temp = as.numeric(str_remove(HourlyDryBulbTemperature, "[a-zA-Z*]+$")),
+    precip = case_when(
+      HourlyPrecipitation == "T" ~ 0,
+      TRUE ~ as.numeric(str_remove(HourlyPrecipitation, "[a-zA-Z*]+$"))
+    ),
+    wind = as.numeric(str_remove(HourlyWindSpeed, "[a-zA-Z*]+$")),
+    sunny = str_detect(HourlySkyConditions, "CLR|FEW|SCT") &
+      !str_detect(HourlySkyConditions, "OVC|BKN|VV")
+  ) |>
+  filter(hour >= 9, hour <= 17) |>
+  mutate(
+    no_rain = is.na(precip) | precip == 0,
+    wind_ok = !is.na(wind) & wind <= 15,
+    sky_ok = coalesce(sunny, FALSE),
+    beach_friendly = !is.na(temp) & temp >= 75 & temp <= 90 & no_rain & wind_ok & sky_ok
+  )
+
+wind_sky_long <- hourly_parsed |>
+  summarize(
+    `Mild Wind (≤ 15 mph)` = mean(wind_ok) * 100,
+    `Sunny / Partly Sunny` = mean(sky_ok) * 100,
+    `Overall Beach-Friendly` = mean(beach_friendly) * 100,
+    .by = month
+  ) |>
+  pivot_longer(-month, names_to = "metric", values_to = "pct")
+
+p1 <- ggplot(wind_sky_long, aes(
+  x = month,
+  y = pct,
+  color = metric,
+  group = metric,
+  text = paste0(month, " — ", metric, ": ", round(pct, 1), "%")
+)) +
+  geom_line(linewidth = 1.1) +
+  geom_point(size = 2.5) +
+  scale_color_manual(
+    values = c(
+      "Mild Wind (≤ 15 mph)" = "#2b8cbe",
+      "Sunny / Partly Sunny" = "#f39c12",
+      "Overall Beach-Friendly" = "#2ca25f"
+    ),
+    name = NULL
+  ) +
+  scale_y_continuous(limits = c(0, 100), labels = \(x) paste0(x, "%")) +
+  labs(
+    title = "Click Legend Items to Toggle Wind, Sky, and Overall Score",
+    x = NULL,
+    y = "Share of Daytime Hours"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(panel.grid.major.x = element_blank())
+
+ggplotly(p1, tooltip = "text") |>
+  layout(legend = list(orientation = "h", y = -0.18))
+```
+
+### Year-to-Year Stability (2021 vs. 2022 vs. 2023)
+
+Even within the same month, weather can shift from year to year. Hover over the bars below to compare **2021, 2022, and 2023**—notice how **May stayed between 73.8% and 81.0%** every year, while **July and August dropped sharply in 2023**.
+
+```{r}
+yearly_summary <- hourly_parsed |>
+  summarize(beach_pct = mean(beach_friendly) * 100, .by = c(year, month))
+
+p2 <- ggplot(yearly_summary, aes(
+  x = month,
+  y = beach_pct,
+  fill = year,
+  text = paste0(month, " ", year, ": ", round(beach_pct, 1), "% beach-friendly")
+)) +
+  geom_col(position = "dodge", width = 0.75) +
+  scale_fill_manual(
+    values = c("2021" = "#6baed6", "2022" = "#3182bd", "2023" = "#08519c"),
+    name = "Year"
+  ) +
+  scale_y_continuous(limits = c(0, 90), labels = \(x) paste0(x, "%")) +
+  labs(
+    title = "May Is Reliable Every Year; Summer 2023 Dropped Sharply",
+    x = NULL,
+    y = "Beach-Friendly Daytime Hours"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(panel.grid.major.x = element_blank())
+
+ggplotly(p2, tooltip = "text") |>
+  layout(legend = list(orientation = "h", y = -0.15))
+```

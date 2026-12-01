@@ -1,0 +1,70 @@
+---
+title: "Temperature"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+Comfortable temperatures (**75–90°F**) are the biggest driver of beach-friendly weather. While winter is often too cool, peak summer regularly pushes past 90°F—giving **May (97.5% comfortable)** and **early fall** the clearest advantage.
+
+```{r}
+library(tidyverse)
+library(plotly)
+
+weather_raw <- list.files("data", pattern = "lcd_.*\\.csv$", full.names = TRUE) |>
+  map(\(file) read_csv(file, col_types = cols(.default = col_character()), show_col_types = FALSE)) |>
+  list_rbind()
+
+temp_summary <- weather_raw |>
+  filter(REPORT_TYPE == "FM-15") |>
+  mutate(
+    datetime = ymd_hms(DATE),
+    month = month(datetime, label = TRUE),
+    hour = hour(datetime),
+    temp = as.numeric(str_remove(HourlyDryBulbTemperature, "[a-zA-Z*]+$"))
+  ) |>
+  filter(hour >= 9, hour <= 17, !is.na(temp)) |>
+  mutate(
+    temp_zone = case_when(
+      temp < 75 ~ "Too Cool (< 75°F)",
+      temp <= 90 ~ "Comfortable (75–90°F)",
+      TRUE ~ "Too Hot (> 90°F)"
+    ) |> factor(levels = c("Too Cool (< 75°F)", "Comfortable (75–90°F)", "Too Hot (> 90°F)"))
+  ) |>
+  count(month, temp_zone) |>
+  mutate(pct = n / sum(n) * 100, .by = month)
+
+p <- ggplot(temp_summary, aes(
+  x = month,
+  y = pct,
+  fill = temp_zone,
+  text = paste0(month, " — ", temp_zone, ": ", round(pct, 1), "%")
+)) +
+  geom_col(width = 0.72) +
+  scale_fill_manual(
+    values = c(
+      "Too Cool (< 75°F)" = "#4575b4",
+      "Comfortable (75–90°F)" = "#2b8cbe",
+      "Too Hot (> 90°F)" = "#d73027"
+    ),
+    name = "Temperature Zone"
+  ) +
+  scale_y_continuous(labels = \(x) paste0(x, "%")) +
+  labs(
+    title = "May Hits the 75–90°F Sweet Spot Nearly Every Daytime Hour",
+    x = NULL,
+    y = "Share of Daytime Hours (9 AM–5 PM)"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(panel.grid.major.x = element_blank())
+
+ggplotly(p, tooltip = "text") |>
+  layout(legend = list(orientation = "h", y = -0.15))
+```
+
+### Key Takeaways
+
+- **May (97.5%) and June (91.9%)** sit almost entirely inside the 75–90°F beach comfort zone.
+- **July (25.8%) and August (24.5%)** spend roughly a quarter of daytime hours **above 90°F**, making midday sun intense.
+- **January (77.2%) and December (59.7%)** spend most daytime hours below 75°F.

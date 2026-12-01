@@ -1,0 +1,162 @@
+/* Coastal / Beach Day Theme */
+:root {
+  --ocean-deep: #0b5563;
+  --ocean-mid: #168aad;
+  --seafoam: #e8f6f8;
+  --sand-light: #fcfaf4;
+  --sand-warm: #f5ead6;
+  --sunset-coral: #e76f51;
+  --sun-gold: #f4a261;
+  --driftwood: #3d4852;
+}
+
+body {
+  background-color: #dff3f7;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient id='sun' cx='82%25' cy='18%25' r='28%25'%3E%3Cstop offset='0%25' stop-color='%23fff6cc' stop-opacity='0.95'/%3E%3Cstop offset='35%25' stop-color='%23ffd180' stop-opacity='0.55'/%3E%3Cstop offset='100%25' stop-color='%23ffd180' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fde2b8'/%3E%3Cstop offset='35%25' stop-color='%23c8ebf4'/%3E%3Cstop offset='68%25' stop-color='%2374c9d8'/%3E%3Cstop offset='100%25' stop-color='%23f4dfb8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1440' height='900' fill='url(%23sky)'/%3E%3Crect width='1440' height='900' fill='url(%23sun)'/%3E%3Ccircle cx='1180' cy='160' r='58' fill='%23fff3b0' fill-opacity='0.85'/%3E%3Cpath d='M0 540 Q 240 495 480 540 T 960 540 T 1440 540 L 1440 900 L 0 900 Z' fill='%23168aad' fill-opacity='0.26'/%3E%3Cpath d='M0 610 Q 300 565 600 610 T 1200 610 T 1440 610 L 1440 900 L 0 900 Z' fill='%230b5563' fill-opacity='0.22'/%3E%3Cpath d='M0 685 Q 260 650 520 685 T 1040 685 T 1440 685 L 1440 900 L 0 900 Z' fill='%2352b69a' fill-opacity='0.24'/%3E%3Cpath d='M0 760 Q 360 725 720 760 T 1440 760 L 1440 900 L 0 900 Z' fill='%23ffffff' fill-opacity='0.35'/%3E%3Cpath d='M0 790 Q 360 755 720 790 T 1440 790 L 1440 900 L 0 900 Z' fill='%23f5dfb9' fill-opacity='0.92'/%3E%3C/svg%3E");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: var(--driftwood);
+}
+
+main.content {
+  background-color: rgba(255, 253, 249, 0.90);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 16px;
+  padding: 1.75rem 2rem;
+  margin-top: 1.25rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 12px 32px rgba(11, 85, 99, 0.12);
+}
+
+/* Ocean-gradient navbar with warm sunset accent */
+.navbar {
+  background: linear-gradient(90deg, var(--ocean-deep) 0%, var(--ocean-mid) 100%) !important;
+  border-bottom: 3px solid var(--sun-gold);
+  box-shadow: 0 2px 10px rgba(11, 85, 99, 0.15);
+}
+
+.navbar-brand,
+.navbar-nav .nav-link {
+  color: #ffffff !important;
+  font-weight: 500;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link.active {
+  color: #ffe3b3 !important;
+  border-bottom: 2px solid var(--sun-gold);
+}
+
+/* Headings and links */
+h1, h2, h3, h4 {
+  color: var(--ocean-deep);
+}
+
+main a {
+  color: var(--ocean-mid);
+  text-decoration-thickness: 1.5px;
+}
+
+main a:hover {
+  color: var(--sunset-coral);
+}
+
+/* Beach hero banner on homepage */
+.beach-hero {
+  background: linear-gradient(135deg, #0b5563 0%, #168aad 58%, #52b69a 100%);
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 2rem 2rem 0 2rem;
+  margin-bottom: 1.75rem;
+  box-shadow: 0 10px 25px rgba(11, 85, 99, 0.16);
+  overflow: hidden;
+}
+
+.beach-hero h2 {
+  color: #ffffff;
+  margin-top: 0;
+  font-weight: 700;
+}
+
+.beach-hero p {
+  color: #f0f9fa;
+  font-size: 1.05rem;
+  margin-bottom: 1rem;
+}
+
+.beach-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.beach-pill {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.beach-wave {
+  display: block;
+  width: calc(100% + 4rem);
+  margin-left: -2rem;
+  height: 44px;
+}
+
+/* Interactive exploration detail card */
+.detail-card {
+  border: 1px solid #d7e8ec;
+  border-left: 6px solid var(--sunset-coral);
+  border-radius: 12px;
+  padding: 1.35rem;
+  margin-top: 1.25rem;
+  background: linear-gradient(180deg, #ffffff 0%, var(--seafoam) 100%);
+  box-shadow: 0 4px 14px rgba(11, 85, 99, 0.08);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.detail-stat {
+  background: #ffffff;
+  border: 1px solid #dcecef;
+  border-top: 3px solid var(--ocean-mid);
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+}
+
+.detail-stat .label {
+  font-size: 0.75rem;
+  color: #5c707a;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.detail-stat .value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ocean-deep);
+}
+
+/* Soft sand callout cards for story takeaways */
+.callout-beach {
+  background-color: var(--sand-warm);
+  border-left: 5px solid var(--sun-gold);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin-top: 1.25rem;
+}

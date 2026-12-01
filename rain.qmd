@@ -1,0 +1,78 @@
+---
+title: "Rain & Storms"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## The Afternoon Sea-Breeze Story
+
+When people hear that summer is Florida's "rainy season," they often picture whole days washed out by rain. The 2021–2023 NOAA hourly records tell a more specific story: **morning beach weather in Sarasota is surprisingly dry all summer long, and most rain arrives as afternoon storms.**
+
+```{r}
+library(tidyverse)
+
+weather_raw <- list.files("data", pattern = "lcd_.*\\.csv$", full.names = TRUE) |>
+  map(\(file) read_csv(file, col_types = cols(.default = col_character()), show_col_types = FALSE)) |>
+  list_rbind()
+
+hourly_rain <- weather_raw |>
+  filter(REPORT_TYPE == "FM-15") |>
+  mutate(
+    datetime = ymd_hms(DATE),
+    month = month(datetime, label = TRUE),
+    hour = hour(datetime),
+    precip = case_when(
+      HourlyPrecipitation == "T" ~ 0,
+      TRUE ~ as.numeric(str_remove(HourlyPrecipitation, "[a-zA-Z*]+$"))
+    )
+  ) |>
+  filter(hour >= 9, hour <= 17, month %in% c("May", "Jul", "Aug", "Oct")) |>
+  mutate(
+    has_rain = !is.na(precip) & precip > 0,
+    hour_label = factor(
+      hour,
+      levels = 9:17,
+      labels = c("9 AM", "10 AM", "11 AM", "12 PM", "1 PM", "2 PM", "3 PM", "4 PM", "5 PM")
+    )
+  ) |>
+  summarize(pct_rain = mean(has_rain), .by = c(month, hour_label))
+
+ggplot(hourly_rain, aes(x = hour_label, y = pct_rain, color = month, group = month)) +
+  geom_line(linewidth = 1.2) +
+  geom_point(size = 2.6) +
+  scale_y_continuous(labels = scales::percent_format(accuracy = 1), limits = c(0, 0.22)) +
+  scale_color_manual(
+    values = c(
+      "May" = "#f39c12",
+      "Oct" = "#2b8cbe",
+      "Jul" = "#e67e22",
+      "Aug" = "#d73027"
+    ),
+    name = "Month"
+  ) +
+  labs(
+    title = "August Rain Spikes After Lunch While May Mornings Stay Dry",
+    subtitle = "Share of hours with measurable rainfall from 9 AM to 5 PM (2021–2023)",
+    x = "Time of Day",
+    y = "Hours with Measurable Rain",
+    caption = "Source: NOAA National Centers for Environmental Information (2021–2023)"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.background = element_rect(fill = "transparent", color = NA),
+    panel.background = element_rect(fill = "transparent", color = NA),
+    panel.grid.minor = element_blank(),
+    plot.title.position = "plot",
+    plot.title = element_text(face = "bold", color = "#0b5563")
+  )
+```
+
+::: {.callout-beach}
+### Morning vs. Afternoon on the Beach
+
+- **May is dry almost all day:** Across 2021–2023, **9 AM through 12 PM in May had 0% measurable rain**, and afternoon hours only reached **3–4%**.
+- **August builds steadily after noon:** Rain starts low at **9 AM (3.2%)**, rises to **10.8% by noon**, and peaks at **19.4% at 3 PM** as inland heating triggers Gulf sea-breeze thunderstorms.
+- **What this means for beachgoers:** Even in July and August, heading to the sand before 11 AM avoids the vast majority of rainy hours.
+:::

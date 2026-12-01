@@ -1,0 +1,15 @@
+---
+title: "About"
+---
+
+## About Me
+
+- **Name:** Gina Cepeda
+- **School:** [New College of Florida](https://www.ncf.edu)
+- **Email:** [g.cepeda30@ncf.edu](mailto:g.cepeda30@ncf.edu)
+- **GitHub:** [ginacepeda808](https://github.com/ginacepeda808)
+- **Final Project Repository:** [https://github.com/ginacepeda808/milestone-7.git](https://github.com/ginacepeda808/milestone-7.git)
+
+## Data Source
+
+This project uses 2021–2023 hourly weather observations (9:00 AM–5:00 PM) from the [Local Climatological Data (LCD)](https://www.ncei.noaa.gov/cdo-web/datatools/lcd) dataset provided by the [NOAA National Centers for Environmental Information (NCEI)](https://www.ncei.noaa.gov/) for Sarasota-Bradenton International Airport (Station `72211512871`). Each hourly record includes air temperature, precipitation, wind speed, and sky conditions, which are used to measure how often daytime conditions meet beach-friendly criteria (75–90°F, no rain, wind ≤ 15 mph, and at least partly sunny skies) across each month of the year.

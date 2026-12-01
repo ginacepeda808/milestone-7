@@ -1,0 +1,93 @@
+---
+title: "Expectations vs. Reality"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## Do Summer Expectations Match Sarasota's Actual Weather?
+
+If you ask most people when to plan a beach vacation, **July and August** top the list—school is out, and summer feels synonymous with the beach. Yet when we score every daytime hour from 2021–2023 against comfortable beach conditions, **the calendar peak and the weather peak do not match**.
+
+```{r}
+library(tidyverse)
+
+weather_raw <- list.files("data", pattern = "lcd_.*\\.csv$", full.names = TRUE) |>
+  map(\(file) read_csv(file, col_types = cols(.default = col_character()), show_col_types = FALSE)) |>
+  list_rbind()
+
+season_compare <- weather_raw |>
+  filter(REPORT_TYPE == "FM-15") |>
+  mutate(
+    datetime = ymd_hms(DATE),
+    month = month(datetime, label = TRUE),
+    hour = hour(datetime),
+    temp = as.numeric(str_remove(HourlyDryBulbTemperature, "[a-zA-Z*]+$")),
+    precip = case_when(
+      HourlyPrecipitation == "T" ~ 0,
+      TRUE ~ as.numeric(str_remove(HourlyPrecipitation, "[a-zA-Z*]+$"))
+    ),
+    wind = as.numeric(str_remove(HourlyWindSpeed, "[a-zA-Z*]+$")),
+    sunny = str_detect(HourlySkyConditions, "CLR|FEW|SCT") &
+      !str_detect(HourlySkyConditions, "OVC|BKN|VV")
+  ) |>
+  filter(hour >= 9, hour <= 17) |>
+  mutate(
+    no_rain = is.na(precip) | precip == 0,
+    beach_friendly = !is.na(temp) & temp >= 75 & temp <= 90 &
+      no_rain & !is.na(wind) & wind <= 15 & coalesce(sunny, FALSE),
+    season_group = case_when(
+      month %in% c("Jul", "Aug") ~ "Expected Peak Summer (Jul–Aug)",
+      month %in% c("May", "Jun", "Sep", "Oct") ~ "Actual Top Months (May, Jun, Sep, Oct)",
+      TRUE ~ "Cooler / Windier Months (Nov–Apr)"
+    ) |> factor(levels = c(
+      "Actual Top Months (May, Jun, Sep, Oct)",
+      "Expected Peak Summer (Jul–Aug)",
+      "Cooler / Windier Months (Nov–Apr)"
+    ))
+  ) |>
+  summarize(beach_pct = mean(beach_friendly), .by = c(month, season_group))
+
+ggplot(season_compare, aes(x = reorder(month, beach_pct), y = beach_pct, fill = season_group)) +
+  geom_col(width = 0.72) +
+  geom_text(aes(label = paste0(round(beach_pct * 100), "%")), hjust = -0.15, size = 3.5) +
+  coord_flip() +
+  scale_fill_manual(
+    values = c(
+      "Actual Top Months (May, Jun, Sep, Oct)" = "#f39c12",
+      "Expected Peak Summer (Jul–Aug)" = "#d73027",
+      "Cooler / Windier Months (Nov–Apr)" = "#7f8c8d"
+    ),
+    name = NULL
+  ) +
+  scale_y_continuous(
+    labels = scales::percent_format(accuracy = 1),
+    limits = c(0, 0.90)
+  ) +
+  labs(
+    title = "May and Early Fall Outperform July and August in Sarasota",
+    subtitle = "Monthly ranking by share of beach-friendly daytime hours (2021–2023)",
+    x = NULL,
+    y = "Beach-Friendly Daytime Hours",
+    caption = "Source: NOAA National Centers for Environmental Information (2021–2023)"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.background = element_rect(fill = "transparent", color = NA),
+    panel.background = element_rect(fill = "transparent", color = NA),
+    panel.grid.major.y = element_blank(),
+    legend.position = "bottom",
+    plot.title.position = "plot",
+    plot.title = element_text(face = "bold", color = "#0b5563")
+  ) +
+  guides(fill = guide_legend(nrow = 2))
+```
+
+::: {.callout-beach}
+### The Verdict
+
+- **Expectations miss the heat penalty:** People expect July and August to be ideal, and winds are indeed calm (~95–96% mild). However, **roughly 25% of daytime hours exceed 90°F**, and afternoon rain storms knock July (55%) and August (53%) behind four other months—including **22.6% in August 2023** during extreme heat.
+- **May is the clear #1 month (78%):** Warm without being oppressive (97.5% between 75–90°F), bright skies (88.3%), and nearly rain-free mornings.
+- **Early fall is the runner-up:** **June (67%), September (66%), and October (61%)**—along with **April (62%)**—all beat peak mid-summer.
+:::
